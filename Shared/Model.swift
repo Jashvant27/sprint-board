@@ -63,6 +63,8 @@ struct Card: Codable, Identifiable, Hashable {
     var id: UUID
     var title: String
     var jiraKey: String?
+    /// Free text typed in the editor; a card that has some shows a note icon.
+    var notes: String?
     var lane: Lane
     var createdAt: Date
     var updatedAt: Date
@@ -73,12 +75,20 @@ struct Card: Codable, Identifiable, Hashable {
     var movedFrom: WeekID?
 
     var isSpilled: Bool { movedTo != nil }
+    var hasNotes: Bool { notes != nil }
 
-    init(id: UUID = UUID(), title: String, jiraKey: String? = nil, lane: Lane,
+    /// Notes as stored: trimmed, and nil when nothing is left.
+    static func cleaned(notes: String?) -> String? {
+        let text = notes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return text.isEmpty ? nil : text
+    }
+
+    init(id: UUID = UUID(), title: String, jiraKey: String? = nil, notes: String? = nil, lane: Lane,
          createdAt: Date = Date(), updatedAt: Date = Date(), movedTo: WeekID? = nil, movedFrom: WeekID? = nil) {
         self.id = id
         self.title = title
         self.jiraKey = jiraKey.flatMap { $0.isEmpty ? nil : $0 }
+        self.notes = Card.cleaned(notes: notes)
         self.lane = lane
         self.createdAt = createdAt
         self.updatedAt = updatedAt

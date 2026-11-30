@@ -97,20 +97,33 @@ final class BoardStore {
     // MARK: Cards
 
     @discardableResult
-    func addCard(title: String, jiraKey: String?, lane: Lane, in week: WeekID) -> Card {
+    func addCard(title: String, jiraKey: String?, notes: String? = nil, lane: Lane, in week: WeekID) -> Card {
         var board = board(for: week)
-        let card = Card(title: title.trimmingCharacters(in: .whitespacesAndNewlines), jiraKey: jiraKey?.trimmingCharacters(in: .whitespaces), lane: lane)
+        let card = Card(title: title.trimmingCharacters(in: .whitespacesAndNewlines), jiraKey: jiraKey?.trimmingCharacters(in: .whitespaces), notes: notes, lane: lane)
         board.append(card)
         save(board)
         return card
     }
 
-    func update(_ id: UUID, title: String, jiraKey: String?, in week: WeekID) {
+    func update(_ id: UUID, title: String, jiraKey: String?, notes: String?, in week: WeekID) {
         var board = board(for: week)
         guard var card = board.card(id: id), !card.isSpilled else { return }
         card.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let key = jiraKey?.trimmingCharacters(in: .whitespaces) ?? ""
         card.jiraKey = key.isEmpty ? nil : key
+        card.notes = Card.cleaned(notes: notes)
+        card.updatedAt = Date()
+        board.replace(card)
+        save(board)
+    }
+
+    /// Sets or, with nil or blank text, removes a card's notes.
+    func setNotes(_ id: UUID, notes: String?, in week: WeekID) {
+        var board = board(for: week)
+        guard var card = board.card(id: id), !card.isSpilled else { return }
+        let cleaned = Card.cleaned(notes: notes)
+        guard cleaned != card.notes else { return }
+        card.notes = cleaned
         card.updatedAt = Date()
         board.replace(card)
         save(board)
@@ -137,7 +150,7 @@ final class BoardStore {
         guard var card = board.card(id: id), !card.isSpilled else { return nil }
         let next = week.next
         var nextBoard = self.board(for: next)
-        let copy = Card(title: card.title, jiraKey: card.jiraKey, lane: card.lane, movedFrom: week)
+        let copy = Card(title: card.title, jiraKey: card.jiraKey, notes: card.notes, lane: card.lane, movedFrom: week)
         nextBoard.append(copy)
         card.movedTo = next
         card.updatedAt = Date()
