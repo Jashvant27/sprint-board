@@ -62,9 +62,13 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Spr
   between the cards shows where it will land while you drag. Every change animates, so you see
   cards slide to their new place, also when a script moves them.
 - Click a card to select it (white border); Delete asks to delete it, Escape or a click on empty
-  lane space deselects. Double-click a card (or right-click → Edit…) to edit its title and Jira
-  key in a popover on the card; Return saves, Escape or a click elsewhere cancels. The "+" in a
-  column header opens the same popover for a new card.
+  lane space deselects. Double-click a card (or right-click → Edit…) to edit its title, Jira
+  key and notes in a sheet; Return in the title or the key saves, Escape cancels. The sheet
+  stays open with what you typed when you click another app (to look up a Jira key, say). The
+  "+" in a column header opens the same sheet for a new card.
+- A card with notes shows a note icon in its top trailing corner; click it to view or edit just
+  the notes in a popover. Done (Cmd+Return), a click elsewhere or switching to another app saves
+  them; Cancel or Escape does not. Notes go along when a card is spilled over.
 - "Spill over to next week" keeps the card in its lane, struck through with "moved to Week k ·
   Qn year" under it, and puts a copy in the same lane of next week (file and folders created if
   missing). A spilled card sinks to the bottom of its lane and can only be deleted, or followed
@@ -100,7 +104,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Spr
 
 - The four lanes are always present, in that order; the array order is the board order (the top
   of To do is the highest priority).
-- `jiraKey`, `movedTo` and `movedFrom` are optional. `movedTo` marks a spilled card (struck
+- `jiraKey`, `notes`, `movedTo` and `movedFrom` are optional. `movedTo` marks a spilled card (struck
   through, not editable); `movedFrom` is on the copy in the next week.
 - Keys are sorted and dates are ISO 8601 (UTC), so the files diff cleanly; keep the folder in
   git or a synced drive if you like.
@@ -176,7 +180,7 @@ it starts on a card and when the work is merged, and the board on your desktop f
   `WeekRule.swift`, `SharedStore.swift` (the widget snapshot and the debug-logging setting).
 - `SprintBoard/` the app: `BoardStore.swift` (week files, atomic writes, mirroring, spill-over,
   import), `BoardsImporter.swift`, `ContentView.swift` (sidebar, URL scheme), `BoardView.swift`
-  (columns, cards, drag and drop with the drop line, popover editor), `SprintBoardApp.swift` (menus, Settings, quit on close).
+  (columns, cards, drag and drop with the drop line, editor sheet, notes popover), `SprintBoardApp.swift` (menus, Settings, quit on close).
 - `SprintBoardWidget/` the widget. `Scripts/` the shell scripts and the icon renderer.
 - `project.yml` is the XcodeGen source of `SprintBoard.xcodeproj`; after editing it run
   `xcodegen generate`.
